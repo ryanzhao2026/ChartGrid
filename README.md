@@ -96,26 +96,42 @@ hist   = line - signal
 
 ### Squeeze Momentum（LazyBear 版，TTM Squeeze 衍生）
 
-口径照搬 TradingView 上 LazyBear 的 `Squeeze Momentum Indicator [LazyBear]`：
+逐行照搬 TradingView 上 LazyBear 的 `Squeeze Momentum Indicator [LazyBear]`（`SQZMOM_LB`），
+参数与公式均不做「改良」，只把 Pine 语义等价翻译成 JS：
 
 ```
-区间   = 20 根
-BB     = SMA(c,20) ± 2.0 × StdDev(c,20)
-KC     = SMA(c,20) ± 1.5 × SMA(TrueRange,20)
-squeezeOn = BB上轨 < KC上轨 且 BB下轨 > KC下轨      <- 布林带被完全压进通道内部
-release   = 上一根仍在挤压、这一根脱离              <- 原脚本的灰色叉
-动量柱    = close - linreg(close, 20) 的末端拟合值   <- 线性回归残差，不是简单动量
+length = 20, lengthKC = 20, multKC = 1.5, useTrueRange = true
+
+BB  = SMA(c,20) ± multKC × StDev(c,20)          <- 注意 Pine 用的是 multKC，不是 mult=2.0
+KC  = SMA(c,20) ± multKC × SMA(TrueRange,20)
+sqzOn  = BB下轨 > KC下轨 且 BB上轨 < KC上轨      <- 布林带被完全压进通道内部
+sqzOff = BB下轨 < KC下轨 且 BB上轨 > KC上轨
+noSqz  = 两者皆假                                 <- 交叉重叠，无挤压状态
+
+val = linreg( close
+              - avg( avg(highest(h,20), lowest(l,20)), sma(c,20) ),
+              20, 0 )                             <- 末端拟合值（offset 0）
 ```
 
-颜色沿用原脚本逻辑：柱>0 用绿色、柱<0 用红色，且「递增/递减」用深浅两档区分动能加速或衰减；
-子图顶部画叉号 —— 浅色「×」= 挤压中，灰色「×」= 刚释放。
+原脚本里 `mult = 2.0` 这个输入其实**未被使用**（`dev` 那行引用的是 `multKC`），
+这是 Pine 原文的笔误；为保持逐根一致，本站同样用 1.5。
 
-用法（原作者说明）：挤压代表波动收敛，等**释放后的第一根灰叉**按动量柱方向跟进，
+颜色沿用原脚本逻辑：`val>0` 时为 lime（且较上一根增大）否则 green，`val<0` 时为 red（且较上一根减小）否则 maroon。
+子图底部画叉号，三态对应 `scolor`：
+
+| 叉号颜色 | 条件 | 含义 |
+|---|---|---|
+| 黑 | `sqzOn` | 挤压中（BB 完全落在 KC 内） |
+| 灰 | `sqzOff` | 已放开（BB 完全包住 KC） |
+| 蓝 | `noSqz` | 无挤压（两者部分重叠） |
+
+用法（原作者说明）：挤压代表波动收敛，等**释放**后按动量柱方向跟进，
 柱体由深转浅（动能衰减）时离场。原脚本作者也提示需配合 ADX / WaveTrend 等趋势过滤，
 单独使用容易在震荡区反复假信号。
 
-自检：`6J=F` 412 根日线上 mom 前 19 位为 NaN，挤压 38 根、释放 11 次；
-常数序列下动量柱恒为 0。
+自检（`6J=F` 413 根日线，默认参数）：与 Pine 参考实现逐根比对，`val` 最大绝对误差
+`3.69e-18`、最大相对误差 `5.4e-12`；挤压三态判定 0 处不一致，计数
+`sqzOn 181 / sqzOff 213 / noSqz 0`，`val` 前 38 位为 NaN（`2×20−2`），常数序列下 `val` 恒为 0。
 
 ---
 
@@ -147,7 +163,7 @@ release   = 上一根仍在挤压、这一根脱离              <- 原脚本的
 
 卡片高度随子图数量自适应：无子图 324x200，一个子图 324x250，两个子图 324x300。
 指标在 41 个品种上全量重算约在百毫秒级，点击「应用」即时重绘。
-分组 Tab 上会显示该组的整体技术评估（趋势/动量/强度/衰竭/位置五因子加权打分，强度因子用 Squeeze 动量残差）。
+分组 Tab 上会显示该组的整体技术评估（趋势/动量/强度/衰竭/位置五因子加权打分，强度因子用 Squeeze 的 `val`）。
 
 ---
 
