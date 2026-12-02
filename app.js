@@ -31,7 +31,8 @@ const state = {
   ind: { ma: true, nw: true, macd: true, squeeze: false, td: true },
   nwH: NW_DEFAULTS.h, nwMult: NW_DEFAULTS.mult, nwMaeLen: NW_DEFAULTS.maeLen,
   macdFast: 12, macdSlow: 26, macdSig: 9,
-  sqz: { bbLen: 20, bbMult: 2.0, kcLen: 20, kcMult: 1.5, linregLen: 20 },
+  // 与 LazyBear Pine 原文一致：BB 的 dev 用 multKC(1.5)，动量用 delta+linreg(20)
+  sqz: { bbLen: 20, bbMult: 1.5, kcLen: 20, kcMult: 1.5, linregLen: 20 },
 };
 
 const PALETTE = {
@@ -50,6 +51,7 @@ const PALETTE = {
   sqzDnWeak: 'rgba(239,83,80,0.45)',
   sqzOn: '#e0e0e0',
   sqzOff: '#9e9e9e',
+  sqzNo: '#2962ff',
   tdBuy: '#ffb74d',
   tdSell: '#64b5f6',
   grid: 'rgba(255,255,255,0.055)',
@@ -152,6 +154,8 @@ function drawCard(card) {
     sq = {
       mom: tail(q.mom, s, n),
       on: tail(q.squeezeOn, s, n),
+      off: tail(q.squeezeOff, s, n),
+      no: tail(q.noSqz, s, n),
       rel: tail(q.release, s, n),
     };
   }
@@ -466,13 +470,14 @@ function drawCard(card) {
         ctx.fillRect(x(i) - cw / 2, Math.min(zero, yy), cw, Math.max(1, Math.abs(zero - yy)));
       }
 
-      // 叉号：黑色 = 挤压中，灰色 = 刚释放
+      // 叉号三态（与原文 scolor 一致）：蓝 = 无挤压，黑 = 挤压中(sqzOn)，灰 = 已释放(sqzOff)
       ctx.lineWidth = 1.1;
       for (let i = 0; i < n; i++) {
         const isOn = sq.on[i];
-        const isRel = sq.rel[i];
-        if (!isOn && !isRel) continue;
-        ctx.strokeStyle = isOn ? PALETTE.sqzOn : PALETTE.sqzOff;
+        const isOff = sq.off[i];
+        const isNo = sq.no[i];
+        if (!isOn && !isOff && !isNo) continue;
+        ctx.strokeStyle = isNo ? PALETTE.sqzNo : (isOn ? PALETTE.sqzOn : PALETTE.sqzOff);
         const cx = x(i), cy = top + subH * 0.16, r = 3.2;
         ctx.beginPath();
         ctx.moveTo(cx - r, cy - r); ctx.lineTo(cx + r, cy + r);
@@ -561,7 +566,7 @@ function onHover(card, ev) {
       ' H ' + nf(v.mc.hist[i], md) + '</span>');
   }
   if (v.sq) {
-    const st = v.sq.on[i] ? '挤压' : (v.sq.rel[i] ? '释放' : '展开');
+    const st = v.sq.on[i] ? '挤压中' : (v.sq.off[i] ? '已释放(sqzOff)' : '无挤压(noSqz)');
     const sd = decimalsFor(Math.abs(v.sq.mom[i]) || 0);
     lines.push('<span>SQUEEZE ' + st + ' · MOM ' + nf(v.sq.mom[i], sd) + '</span>');
   }
