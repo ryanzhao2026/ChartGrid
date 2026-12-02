@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-02T08:10:09+0000",
+  "generated_at": "2026-12-02T08:11:52+0000",
   "source": "yfinance (continuous futures)",
   "requested_days": 500,
   "count": 46,
@@ -13,7 +13,7 @@
       "file": "ES.json",
       "status": "ok",
       "bars": 413,
-      "last": 7386.0,
+      "last": 7394.25,
       "lastDate": "2026-12-02"
     },
     {
@@ -23,7 +23,7 @@
       "file": "NQ.json",
       "status": "ok",
       "bars": 413,
-      "last": 27272.75,
+      "last": 27326.75,
       "lastDate": "2026-12-02"
     },
     {
@@ -33,7 +33,7 @@
       "file": "YM.json",
       "status": "ok",
       "bars": 413,
-      "last": 50992.0,
+      "last": 51024.0,
       "lastDate": "2026-12-02"
     },
     {
@@ -43,7 +43,7 @@
       "file": "RTY.json",
       "status": "ok",
       "bars": 413,
-      "last": 2765.600098,
+      "last": 2767.199951,
       "lastDate": "2026-12-02"
     },
     {
@@ -53,7 +53,7 @@
       "file": "NKD.json",
       "status": "ok",
       "bars": 413,
-      "last": 60795.0,
+      "last": 60925.0,
       "lastDate": "2026-12-02"
     },
     {
@@ -83,7 +83,7 @@
       "file": "ZT.json",
       "status": "ok",
       "bars": 413,
-      "last": 101.7460938,
+      "last": 101.7304688,
       "lastDate": "2026-12-02"
     },
     {
@@ -93,7 +93,7 @@
       "file": "ZF.json",
       "status": "ok",
       "bars": 413,
-      "last": 104.078125,
+      "last": 104.046875,
       "lastDate": "2026-12-02"
     },
     {
@@ -103,7 +103,7 @@
       "file": "ZN.json",
       "status": "ok",
       "bars": 413,
-      "last": 105.625,
+      "last": 105.578125,
       "lastDate": "2026-12-02"
     },
     {
@@ -113,7 +113,7 @@
       "file": "TN.json",
       "status": "ok",
       "bars": 413,
-      "last": 106.921875,
+      "last": 106.875,
       "lastDate": "2026-12-02"
     },
     {
@@ -123,7 +123,7 @@
       "file": "ZB.json",
       "status": "ok",
       "bars": 413,
-      "last": 105.59375,
+      "last": 105.53125,
       "lastDate": "2026-12-02"
     },
     {
@@ -133,7 +133,7 @@
       "file": "UB.json",
       "status": "ok",
       "bars": 413,
-      "last": 107.0625,
+      "last": 107.0,
       "lastDate": "2026-12-02"
     },
     {
@@ -153,7 +153,7 @@
       "file": "CL.json",
       "status": "ok",
       "bars": 413,
-      "last": 87.40000153,
+      "last": 87.55000305,
       "lastDate": "2026-12-02"
     },
     {
@@ -163,7 +163,7 @@
       "file": "BZ.json",
       "status": "ok",
       "bars": 413,
-      "last": 92.97000122,
+      "last": 93.06999969,
       "lastDate": "2026-12-02"
     },
     {
@@ -173,7 +173,7 @@
       "file": "NG.json",
       "status": "ok",
       "bars": 413,
-      "last": 3.505000114,
+      "last": 3.513999939,
       "lastDate": "2026-12-02"
     },
     {
@@ -183,7 +183,7 @@
       "file": "RB.json",
       "status": "ok",
       "bars": 413,
-      "last": 2.560800076,
+      "last": 2.562700033,
       "lastDate": "2026-12-02"
     },
     {
@@ -193,7 +193,7 @@
       "file": "HO.json",
       "status": "ok",
       "bars": 413,
-      "last": 3.769099951,
+      "last": 3.771300077,
       "lastDate": "2026-12-02"
     },
     {
@@ -203,7 +203,7 @@
       "file": "GC.json",
       "status": "ok",
       "bars": 413,
-      "last": 3637.199951,
+      "last": 3640.199951,
       "lastDate": "2026-12-02"
     },
     {
@@ -213,7 +213,7 @@
       "file": "SI.json",
       "status": "ok",
       "bars": 413,
-      "last": 43.66999817,
+      "last": 43.77999878,
       "lastDate": "2026-12-02"
     },
     {
@@ -223,7 +223,7 @@
       "file": "PL.json",
       "status": "ok",
       "bars": 413,
-      "last": 1289.5,
+      "last": 1293.699951,
       "lastDate": "2026-12-02"
     },
     {
@@ -233,7 +233,7 @@
       "file": "PA.json",
       "status": "ok",
       "bars": 412,
-      "last": 894.5,
+      "last": 898.5,
       "lastDate": "2026-12-02"
     },
     {
@@ -243,7 +243,7 @@
       "file": "HG.json",
       "status": "ok",
       "bars": 413,
-      "last": 5.633999825,
+      "last": 5.645999908,
       "lastDate": "2026-12-02"
     },
     {
@@ -253,7 +253,7 @@
       "file": "ZS.json",
       "status": "ok",
       "bars": 412,
-      "last": 1282.75,
+      "last": 1282.5,
       "lastDate": "2026-12-02"
     },
     {
@@ -263,7 +263,7 @@
       "file": "ZM.json",
       "status": "ok",
       "bars": 412,
-      "last": 364.1000061,
+      "last": 364.0,
       "lastDate": "2026-12-02"
     },
     {
@@ -273,7 +273,7 @@
       "file": "ZL.json",
       "status": "ok",
       "bars": 412,
-      "last": 60.00999832,
+      "last": 60.06999969,
       "lastDate": "2026-12-02"
     },
     {
@@ -283,7 +283,7 @@
       "file": "ZC.json",
       "status": "ok",
       "bars": 412,
-      "last": 463.75,
+      "last": 464.0,
       "lastDate": "2026-12-02"
     },
     {
@@ -393,7 +393,7 @@
       "file": "6E.json",
       "status": "ok",
       "bars": 413,
-      "last": 1.086899996,
+      "last": 1.086850047,
       "lastDate": "2026-12-02"
     },
     {
@@ -403,7 +403,7 @@
       "file": "6J.json",
       "status": "ok",
       "bars": 413,
-      "last": 0.0062234998,
+      "last": 0.0062215002,
       "lastDate": "2026-12-02"
     },
     {
@@ -423,7 +423,7 @@
       "file": "6C.json",
       "status": "ok",
       "bars": 413,
-      "last": 0.7016500235,
+      "last": 0.7014999986,
       "lastDate": "2026-12-02"
     },
     {
@@ -433,7 +433,7 @@
       "file": "6S.json",
       "status": "ok",
       "bars": 413,
-      "last": 1.182100058,
+      "last": 1.181750059,
       "lastDate": "2026-12-02"
     },
     {
@@ -443,7 +443,7 @@
       "file": "6A.json",
       "status": "ok",
       "bars": 413,
-      "last": 0.6632500291,
+      "last": 0.6631000042,
       "lastDate": "2026-12-02"
     },
     {
@@ -453,7 +453,7 @@
       "file": "BTC.json",
       "status": "ok",
       "bars": 413,
-      "last": 60315.0,
+      "last": 60715.0,
       "lastDate": "2026-12-02"
     }
   ]
