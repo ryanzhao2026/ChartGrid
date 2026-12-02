@@ -13,7 +13,7 @@
 import {
   ema, sma, cascadeEMA, smaOfSma, twoPoleMA,
   wma, hma, dema, tema, zlema, kama, jma,
-  macdCalc, rsiCalc, tdSetup,
+  macdCalc, squeezeMomentum, tdSetup,
   nwBand, nwSignals, NW_DEFAULTS,
   resample, decimalsFor,
   assess, assessLabel,
@@ -28,10 +28,10 @@ const state = {
   method: 'cascade',
   bars: 130,
   timeframe: 'D',
-  ind: { ma: true, nw: true, macd: true, rsi: false, td: true },
+  ind: { ma: true, nw: true, macd: true, squeeze: false, td: true },
   nwH: NW_DEFAULTS.h, nwMult: NW_DEFAULTS.mult, nwMaeLen: NW_DEFAULTS.maeLen,
   macdFast: 12, macdSlow: 26, macdSig: 9,
-  rsiN: 14,
+  sqz: { bbLen: 20, bbMult: 2.0, kcLen: 20, kcMult: 1.5, linregLen: 20 },
 };
 
 const PALETTE = {
@@ -44,7 +44,12 @@ const PALETTE = {
   nwFill: 'rgba(126,143,166,0.07)',
   macdLine: '#3d7eff',
   macdSig: '#f0b90b',
-  rsi: '#b388ff',
+  sqzUp: '#26a69a',
+  sqzUpWeak: 'rgba(38,166,154,0.45)',
+  sqzDn: '#ef5350',
+  sqzDnWeak: 'rgba(239,83,80,0.45)',
+  sqzOn: '#e0e0e0',
+  sqzOff: '#9e9e9e',
   tdBuy: '#ffb74d',
   tdSell: '#64b5f6',
   grid: 'rgba(255,255,255,0.055)',
@@ -141,8 +146,15 @@ function drawCard(card) {
     const m = macdCalc(d.c, state.macdFast, state.macdSlow, state.macdSig);
     mc = { line: tail(m.line, s, n), signal: tail(m.signal, s, n), hist: tail(m.hist, s, n) };
   }
-  let rsi = null;
-  if (ind.rsi) rsi = tail(rsiCalc(d.c, state.rsiN), s, n);
+  let sq = null;
+  if (ind.squeeze) {
+    const q = squeezeMomentum(d, state.sqz);
+    sq = {
+      mom: tail(q.mom, s, n),
+      on: tail(q.squeezeOn, s, n),
+      rel: tail(q.release, s, n),
+    };
+  }
 
   let td = null;
   if (ind.td) {
@@ -170,7 +182,7 @@ function drawCard(card) {
   const PAD_R = 46, PAD_L = 4, PAD_T = 6, PAD_B = 14, GAP = 12;
   const subs = [];
   if (mc) subs.push('macd');
-  if (rsi) subs.push('rsi');
+  if (sq) subs.push('squeeze');
 
   const availH = cssH - PAD_T - PAD_B - GAP * subs.length;
   let priceH = availH;
@@ -355,7 +367,7 @@ function drawCard(card) {
   /* ---- 子图 ---- */
   let cursor = priceBot;
   let macdView = null;
-  let rsiView = null;
+  let sqView = null;
 
   for (const kind of subs) {
     const top = cursor + GAP;
@@ -413,43 +425,72 @@ function drawCard(card) {
       ctx.textAlign = 'left';
       ctx.fillText('MACD', PAD_L + 2, top + 6);
       ctx.fillStyle = PALETTE.axis;
-      ctx.fillText(nf(mx, 2), PAD_L + plotW + 5, top + 6);
-      ctx.fillText(nf(mn, 2), PAD_L + plotW + 5, bot - 4);
+      const mdec = decimalsFor(Math.max(Math.abs(mx), Math.abs(mn)));
+      ctx.fillText(nf(mx, mdec), PAD_L + plotW + 5, top + 6);
+      ctx.fillText(nf(mn, mdec), PAD_L + plotW + 5, bot - 4);
       macdView = { y: yM, mn, mx };
     }
 
-    if (kind === 'rsi') {
-      const yR = (v) => top + subH * (1 - v / 100);
-      for (const lv of [30, 50, 70]) {
-        ctx.strokeStyle = lv === 50 ? PALETTE.grid : 'rgba(255,255,255,0.14)';
-        ctx.setLineDash(lv === 50 ? [] : [3, 3]);
-        ctx.beginPath();
-        ctx.moveTo(PAD_L, yR(lv));
-        ctx.lineTo(PAD_L + plotW, yR(lv));
-        ctx.stroke();
-        ctx.setLineDash([]);
-        ctx.fillStyle = PALETTE.axis;
-        ctx.textAlign = 'left';
-        ctx.fillText(String(lv), PAD_L + plotW + 5, yR(lv));
-      }
-      ctx.strokeStyle = PALETTE.rsi;
-      ctx.lineWidth = 1.2;
-      ctx.beginPath();
-      let st = false;
+    if (kind === 'squeeze') {
+      // LazyBear 版 Squeeze Momentum：动量柱 + 挤压/释放叉号
+      let mn = Infinity, mx = -Infinity;
       for (let i = 0; i < n; i++) {
-        const v = rsi[i];
-        if (Number.isNaN(v)) { st = false; continue; }
-        if (!st) { ctx.moveTo(x(i), yR(v)); st = true; } else ctx.lineTo(x(i), yR(v));
+        const v = sq.mom[i];
+        if (Number.isNaN(v)) continue;
+        if (v < mn) mn = v;
+        if (v > mx) mx = v;
       }
+      if (!isFinite(mn)) { mn = -1; mx = 1; }
+      const span = Math.max(Math.abs(mn), Math.abs(mx));
+      mn = -span; mx = span;
+      if (mx === mn) { mx += 1; mn -= 1; }
+      const yQ = (v) => top + subH * (1 - (v - mn) / (mx - mn));
+      const zero = yQ(0);
+
+      ctx.strokeStyle = PALETTE.grid;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(PAD_L, zero);
+      ctx.lineTo(PAD_L + plotW, zero);
       ctx.stroke();
-      ctx.fillStyle = PALETTE.rsi;
+
+      for (let i = 0; i < n; i++) {
+        const v = sq.mom[i];
+        if (Number.isNaN(v)) continue;
+        const yy = yQ(v);
+        const prev = i > 0 ? sq.mom[i - 1] : v;
+        const rising = !Number.isNaN(prev) ? v >= prev : true;
+        ctx.fillStyle = v >= 0
+          ? (rising ? PALETTE.sqzUp : PALETTE.sqzUpWeak)
+          : (rising ? PALETTE.sqzDnWeak : PALETTE.sqzDn);
+        ctx.fillRect(x(i) - cw / 2, Math.min(zero, yy), cw, Math.max(1, Math.abs(zero - yy)));
+      }
+
+      // 叉号：黑色 = 挤压中，灰色 = 刚释放
+      ctx.lineWidth = 1.1;
+      for (let i = 0; i < n; i++) {
+        const isOn = sq.on[i];
+        const isRel = sq.rel[i];
+        if (!isOn && !isRel) continue;
+        ctx.strokeStyle = isOn ? PALETTE.sqzOn : PALETTE.sqzOff;
+        const cx = x(i), cy = top + subH * 0.16, r = 3.2;
+        ctx.beginPath();
+        ctx.moveTo(cx - r, cy - r); ctx.lineTo(cx + r, cy + r);
+        ctx.moveTo(cx + r, cy - r); ctx.lineTo(cx - r, cy + r);
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = PALETTE.axis;
       ctx.textAlign = 'left';
-      ctx.fillText('RSI(' + state.rsiN + ')', PAD_L + 2, top + 6);
-      rsiView = { y: yR };
+      ctx.fillText('SQUEEZE MOM', PAD_L + 2, top + 6);
+      const qdec = decimalsFor(Math.max(Math.abs(mx), Math.abs(mn)));
+      ctx.fillText(nf(mx, qdec), PAD_L + plotW + 5, top + 6);
+      ctx.fillText(nf(mn, qdec), PAD_L + plotW + 5, bot - 4);
+      sqView = { y: yQ, mn, mx };
     }
   }
 
-  card._view = { n, s, dec, o, h, l, c, ma, nw, mc, rsi, td, macdView, rsiView, dates: d.dates };
+  card._view = { n, s, dec, o, h, l, c, ma, nw, mc, sq, td, macdView, sqView, dates: d.dates };
 }
 
 /* ============================ 卡片 DOM ============================ */
@@ -514,12 +555,15 @@ function onHover(card, ev) {
       ' / ' + nf(v.nw.up[i], dec) + ' / ' + nf(v.nw.low[i], dec) + '</span>');
   }
   if (v.mc) {
-    lines.push('<span>MACD ' + nf(v.mc.line[i], 2) +
-      ' SIG ' + nf(v.mc.signal[i], 2) +
-      ' H ' + nf(v.mc.hist[i], 2) + '</span>');
+    const md = decimalsFor(Math.max(Math.abs(v.mc.line[i]) || 0, Math.abs(v.mc.hist[i]) || 0));
+    lines.push('<span>MACD ' + nf(v.mc.line[i], md) +
+      ' SIG ' + nf(v.mc.signal[i], md) +
+      ' H ' + nf(v.mc.hist[i], md) + '</span>');
   }
-  if (v.rsi) {
-    lines.push('<span>RSI ' + nf(v.rsi[i], 1) + '</span>');
+  if (v.sq) {
+    const st = v.sq.on[i] ? '挤压' : (v.sq.rel[i] ? '释放' : '展开');
+    const sd = decimalsFor(Math.abs(v.sq.mom[i]) || 0);
+    lines.push('<span>SQUEEZE ' + st + ' · MOM ' + nf(v.sq.mom[i], sd) + '</span>');
   }
 
   if (v.td) {
@@ -580,7 +624,9 @@ async function loadAll() {
           const prev = d.c[n - 2];
           const pc = ((d.c[n - 1] - prev) / prev) * 100;
           const chg = el.querySelector('[data-chg]');
-          chg.textContent = (pc >= 0 ? '+' : '') + pc.toFixed(2) + '%';
+          const ap = Math.abs(pc);
+          const pdec = ap >= 1 ? 2 : ap >= 0.1 ? 2 : ap >= 0.01 ? 3 : 4;
+          chg.textContent = (pc >= 0 ? '+' : '') + pc.toFixed(pdec) + '%';
           chg.classList.add(pc >= 0 ? 'up' : 'down');
         }
         drawCard(el);
@@ -694,8 +740,8 @@ function updateFooter(shown) {
       }
     }
   }
-  const keys = ['ma', 'nw', 'macd', 'rsi', 'td'];
-  const names = ['均线', 'NW带(' + state.nwH + '×' + state.nwMult + ')', 'MACD', 'RSI', 'TD9'];
+  const keys = ['ma', 'nw', 'macd', 'squeeze', 'td'];
+  const names = ['均线', 'NW带(' + state.nwH + '×' + state.nwMult + ')', 'MACD', 'Squeeze', 'TD9'];
   const inds = names.filter((_, idx) => state.ind[keys[idx]]);
   f.textContent =
     n + ' / ' + total + ' 个品种 · ' + (TF_LABEL[state.timeframe] || '日线') +
@@ -724,7 +770,7 @@ function wireControls() {
   bars.value = state.bars;
   tf.value = state.timeframe;
 
-  ['ma', 'nw', 'macd', 'rsi', 'td'].forEach((k) => {
+  ['ma', 'nw', 'macd', 'squeeze', 'td'].forEach((k) => {
     const cb = document.getElementById('ind-' + k);
     if (cb) cb.checked = !!state.ind[k];
   });
@@ -751,7 +797,7 @@ function wireControls() {
       state.nwMult = Number.isFinite(mv) ? Math.min(10, Math.max(0.5, mv)) : NW_DEFAULTS.mult;
       nwMult.value = state.nwMult;
     }
-    ['ma', 'nw', 'macd', 'rsi', 'td'].forEach((k) => {
+    ['ma', 'nw', 'macd', 'squeeze', 'td'].forEach((k) => {
       const cb = document.getElementById('ind-' + k);
       if (cb) state.ind[k] = cb.checked;
     });
@@ -772,7 +818,7 @@ function wireControls() {
   });
   tf.addEventListener('change', apply);
   method.addEventListener('change', apply);
-  ['ma', 'nw', 'macd', 'rsi', 'td'].forEach((k) => {
+  ['ma', 'nw', 'macd', 'squeeze', 'td'].forEach((k) => {
     const cb = document.getElementById('ind-' + k);
     if (cb) cb.addEventListener('change', apply);
   });
@@ -780,11 +826,11 @@ function wireControls() {
   window.addEventListener('resize', debounce(() => { resizeHeights(); redrawAll(); }, 160));
 }
 
-/** 有子图时卡片更高，给 MACD/RSI 留出空间。 */
+/** 有子图时卡片更高，给 MACD/Squeeze 留出空间。 */
 function resizeHeights() {
   const grid = document.getElementById('grid');
   if (!grid) return;
-  const subs = (state.ind.macd ? 1 : 0) + (state.ind.rsi ? 1 : 0);
+  const subs = (state.ind.macd ? 1 : 0) + (state.ind.squeeze ? 1 : 0);
   const ratio = subs === 2 ? '324 / 300' : subs === 1 ? '324 / 250' : '324 / 200';
   for (const el of grid.children) {
     const w = el.querySelector('.cv-wrap');
