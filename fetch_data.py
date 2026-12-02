@@ -18,6 +18,7 @@
 
 from __future__ import annotations
 
+import math
 import argparse
 import json
 import os
@@ -99,6 +100,20 @@ def slug(key: str) -> str:
     return key.replace("=F", "").replace("^", "").replace("/", "_")
 
 
+def round_price(x: float) -> float:
+    """按量级保留约 9 位有效数字，避免小价格被压平。
+
+    统一 round(x, 4) 对日元期货（0.0063 量级）会让整段历史只剩 2~3 个取值，
+    图上就成了直线；这里按数量级自适应小数位。
+    """
+    x = float(x)
+    if not math.isfinite(x) or x == 0:
+        return 0.0
+    exp = math.floor(math.log10(abs(x)))
+    digits = max(0, min(10, 9 - exp))
+    return round(x, digits)
+
+
 def fetch_one(yf, key: str, days: int) -> dict | None:
     """取单个品种的日线，返回 {dates, o,h,l,c,v} 或 None。"""
     import pandas as pd
@@ -143,10 +158,10 @@ def fetch_one(yf, key: str, days: int) -> dict | None:
 
     out = {
         "dates": [d.strftime("%Y-%m-%d") for d in sub.index],
-        "o": [round(float(x), 4) for x in sub["open"]],
-        "h": [round(float(x), 4) for x in sub["high"]],
-        "l": [round(float(x), 4) for x in sub["low"]],
-        "c": [round(float(x), 4) for x in sub["close"]],
+        "o": [round_price(x) for x in sub["open"]],
+        "h": [round_price(x) for x in sub["high"]],
+        "l": [round_price(x) for x in sub["low"]],
+        "c": [round_price(x) for x in sub["close"]],
     }
     if "volume" in sub.columns:
         out["v"] = [int(x) if x == x else 0 for x in sub["volume"]]
