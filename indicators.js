@@ -34,9 +34,10 @@
  * NW 包络(h,mult) Nadaraya-Watson 高斯核加权中心线 + MAE 带宽（替代原 BOLL）
  * BOLL(n=20,k=2)  mid=SMA(c,n), sd=总体标准差, up/low=mid±k*sd（保留导出，主图已不用）
  * MACD(12,26,9)   line=EMA12-EMA26, signal=EMA(line,9), hist=line-signal
- * Squeeze Momentum(20,2 / 20,1.5 / linreg20)  LazyBear 版 TTM Squeeze：
- *                 BB(20,2) 完全落入 KC(20,1.5,TR) 内 = 挤压，
- *                 动量柱 = close - linreg(close,20) 残差
+ * Squeeze Momentum(LazyBear SQZMOM_LB 原文口径)
+ *                 BB(20,1.5) 完全落入 KC(20,1.5,TR) 内 = 挤压(sqzOn)，
+ *                 BB 完全包住 KC = sqzOff，其余 = noSqz；
+ *                 动量柱 = linreg(close - avg((HH+LL)/2, sma(close,20)), 20, 0)
  * TD Setup 9      连续 9 根 close 高于/低于 close[4]（DeMark Magic 9）
  */
 
@@ -422,50 +423,82 @@ function rsiCalc(closes, n) {
 }
 
 /**
- * Squeeze Momentum（LazyBear 版，TTM Squeeze 衍生）
+ * Squeeze Momentum（LazyBear Pine 原文逐根复刻）
  * ------------------------------------------------
- * 判定「挤压」：Bollinger(bbLen, bbMult) 上轨低于 Keltner(kcLen, kcMult) 上轨，
- * 且 BB 下轨高于 KC 下轨 —— 即布林带完全被挤进通道内部，波动收敛。
- *   squeezeOn = BB 完全落入 KC 内部（原脚本画黑色叉）
- *   release   = 由挤压转为脱离的那一根（原脚本画灰色叉）
+ * 对应脚本：Squeeze Momentum Indicator [LazyBear]（SQZMOM_LB）
+ *     length  = 20  // BB Length
+ *     mult    = 2.0 // BB MultFactor —— 原文定义了但未使用（属实）
+ *     lengthKC= 20  // KC Length
+ *     multKC  = 1.5 // KC MultFactor，同时原文也用它算 BB 的 dev
  *
- * 动量柱不是简单动量，而是收盘价相对「线性回归拟合值」的残差：
- *   mom = close - linreg(close, linregLen)，最后一点取窗口末端，
- *   柱>0 且递增=多头动能增强，柱<0 且递减=空头动能增强。
+ * 原文关键几行（注意 dev 用的是 multKC，不是 mult）：
+ *     basis   = sma(close, length)
+ *     dev     = multKC * stdev(close, length)
+ *     upperBB = basis + dev ; lowerBB = basis - dev
+ *     ma      = sma(close, lengthKC)
+ *     rangema = sma(tr, lengthKC)
+ *     upperKC = ma + rangema * multKC ; lowerKC = ma - rangema * multKC
  *
- * 只依赖 OHLC，不做平滑，和原 Pine 脚本口径一致。
+ * 挤压判定（三态，原文 sqzOn / sqzOff / noSqz）：
+ *     sqzOn  = lowerBB > lowerKC and upperBB < upperKC   // BB 完全落入 KC 内
+ *     sqzOff = lowerBB < lowerKC and upperBB > upperKC   // BB 完全包住 KC
+ *     noSqz  = 两者皆假
+ *
+ * 动量柱（原文 val）不是「收盘价对回归线的残差」，而是先把价格换成
+ * 「收盘价相对 (HH+LL)/2 与 sma(close) 的均值」的偏离 delta，再对 delta
+ * 做 20 根线性回归取末端拟合值：
+ *     val = linreg(close - avg(avg(highest(high,lengthKC), lowest(low,lengthKC)),
+ *                              sma(close,lengthKC)),
+ *                  lengthKC, 0)
+ *
+ * 只依赖 OHLC，不做平滑。
  *
  * @param {{h:ArrayLike<number>, l:ArrayLike<number>, c:ArrayLike<number>}} bars
  */
 function squeezeMomentum(bars, opts) {
   const o = opts || {};
   const bbLen = Math.max(2, Math.floor(o.bbLen || 20));
-  const bbMult = o.bbMult == null ? 2.0 : o.bbMult;
   const kcLen = Math.max(2, Math.floor(o.kcLen || 20));
   const kcMult = o.kcMult == null ? 1.5 : o.kcMult;
-  const lrLen = Math.max(2, Math.floor(o.linregLen || 20));
+  // 原文 dev 用 multKC；为保持「与原文一致」，bbMult 默认跟随 kcMult。
+  const bbMult = o.bbMult == null ? kcMult : o.bbMult;
+  const lrLen = Math.max(2, Math.floor(o.linregLen || kcLen));
 
   const h = bars.h, l = bars.l, c = bars.c;
   const len = c.length;
   const mom = new Float64Array(len).fill(NaN);
   const squeezeOn = new Uint8Array(len);
+  const squeezeOff = new Uint8Array(len);
+  const noSqz = new Uint8Array(len);
   const release = new Uint8Array(len);
   const bbUp = new Float64Array(len).fill(NaN);
   const bbLo = new Float64Array(len).fill(NaN);
   const kcUp = new Float64Array(len).fill(NaN);
   const kcLo = new Float64Array(len).fill(NaN);
 
-  // 真实波幅，KC 用 SMA(TR)
+  // 真实波幅（对应 Pine 的 tr），KC 用 SMA(tr)
   const tr = new Float64Array(len);
   for (let i = 0; i < len; i++) {
     if (i === 0) { tr[i] = h[i] - l[i]; continue; }
     tr[i] = Math.max(h[i] - l[i], Math.abs(h[i] - c[i - 1]), Math.abs(l[i] - c[i - 1]));
   }
 
-  for (let i = bbLen - 1; i < len; i++) {
+  // sma(close, n)：Pine 的 sma 是简单均值
+  const smaClose = function (n) {
+    const out = new Float64Array(len).fill(NaN);
     let s = 0;
-    for (let j = i - bbLen + 1; j <= i; j++) s += c[j];
-    const mean = s / bbLen;
+    for (let i = 0; i < len; i++) {
+      s += c[i];
+      if (i >= n) s -= c[i - n];
+      if (i >= n - 1) out[i] = s / n;
+    }
+    return out;
+  };
+
+  // BB：basis = sma(close, bbLen)，dev = bbMult * stdev(close, bbLen)（总体标准差）
+  const bbBasis = smaClose(bbLen);
+  for (let i = bbLen - 1; i < len; i++) {
+    const mean = bbBasis[i];
     let sq = 0;
     for (let j = i - bbLen + 1; j <= i; j++) { const d = c[j] - mean; sq += d * d; }
     const sd = Math.sqrt(sq / bbLen);
@@ -473,43 +506,67 @@ function squeezeMomentum(bars, opts) {
     bbLo[i] = mean - bbMult * sd;
   }
 
-  for (let i = kcLen - 1; i < len; i++) {
-    let s = 0;
-    for (let j = i - kcLen + 1; j <= i; j++) s += c[j];
-    const mid = s / kcLen;
-    let ts = 0;
-    for (let j = i - kcLen + 1; j <= i; j++) ts += tr[j];
+  // KC：ma = sma(close, kcLen)，rangema = sma(tr, kcLen)
+  const kcMid = smaClose(kcLen);
+  let ts = 0;
+  for (let i = 0; i < len; i++) {
+    ts += tr[i];
+    if (i >= kcLen) ts -= tr[i - kcLen];
+    if (i < kcLen - 1 || Number.isNaN(kcMid[i])) continue;
     const rng = (ts / kcLen) * kcMult;
-    kcUp[i] = mid + rng;
-    kcLo[i] = mid - rng;
+    kcUp[i] = kcMid[i] + rng;
+    kcLo[i] = kcMid[i] - rng;
   }
 
+  // 三态挤压判定
   let prevOn = false;
   for (let i = 0; i < len; i++) {
     if (Number.isNaN(bbUp[i]) || Number.isNaN(kcUp[i])) continue;
-    const on = bbUp[i] < kcUp[i] && bbLo[i] > kcLo[i];
+    const on = bbLo[i] > kcLo[i] && bbUp[i] < kcUp[i];
+    const off = bbLo[i] < kcLo[i] && bbUp[i] > kcUp[i];
     squeezeOn[i] = on ? 1 : 0;
-    release[i] = !on && prevOn ? 1 : 0;
+    squeezeOff[i] = off ? 1 : 0;
+    noSqz[i] = (!on && !off) ? 1 : 0;
+    release[i] = (!on && prevOn) ? 1 : 0;
     prevOn = on;
   }
 
-  // 线性回归残差：y = a + b*x，x = 0..L-1，取末端拟合值
+  // 动量：delta = close - avg( avg(HH(h,lrLen), LL(l,lrLen)) , sma(close,lrLen) )
+  //        mom   = linreg(delta, lrLen, 0)（末端拟合值）
+  const hh = new Float64Array(len).fill(NaN);
+  const ll = new Float64Array(len).fill(NaN);
+  const smaC = smaClose(lrLen);
   for (let i = lrLen - 1; i < len; i++) {
+    let mx = -Infinity, mn = Infinity;
+    for (let j = i - lrLen + 1; j <= i; j++) {
+      if (h[j] > mx) mx = h[j];
+      if (l[j] < mn) mn = l[j];
+    }
+    hh[i] = mx; ll[i] = mn;
+  }
+  const delta = new Float64Array(len).fill(NaN);
+  for (let i = 0; i < len; i++) {
+    if (Number.isNaN(hh[i]) || Number.isNaN(smaC[i])) continue;
+    const mid = (hh[i] + ll[i]) / 2;
+    delta[i] = c[i] - (mid + smaC[i]) / 2;
+  }
+
+  for (let i = lrLen - 1; i < len; i++) {
+    if (Number.isNaN(delta[i]) || Number.isNaN(delta[i - lrLen + 1])) continue;
     const L = lrLen;
     let sx = 0, sy = 0, sxx = 0, sxy = 0;
     for (let k = 0; k < L; k++) {
       const xv = k;
-      const yv = c[i - L + 1 + k];
+      const yv = delta[i - L + 1 + k];
       sx += xv; sy += yv; sxx += xv * xv; sxy += xv * yv;
     }
     const den = L * sxx - sx * sx;
     const b = den === 0 ? 0 : (L * sxy - sx * sy) / den;
     const a = (sy - b * sx) / L;
-    const fit = a + b * (L - 1);
-    mom[i] = c[i] - fit;
+    mom[i] = a + b * (L - 1); // offset = 0 → 末端拟合值
   }
 
-  return { mom, squeezeOn, release, bbUp, bbLo, kcUp, kcLo };
+  return { mom, squeezeOn, squeezeOff, noSqz, release, bbUp, bbLo, kcUp, kcLo };
 }
 
 /**
@@ -616,7 +673,7 @@ export function decimalsFor(price) {
  * 权重构成
  * · 价格 vs 均线   1.0   趋势方向
  * · MACD 柱        1.0   动量方向
- * · Squeeze 动量  1.0   连续强度（-1..1，残差/近100根平均绝对值·2）
+ * · Squeeze 动量  1.0   连续强度（-1..1，原文 val/近100根平均绝对值·2）
  * · TD9 完成       1.0   衰竭提示（买入9 +1 / 卖出9 -1）
  * · NW 带内位置    0.5   -1..1（原用 BOLL，主图换 NW 后同步）
  */
@@ -656,7 +713,7 @@ export function assess(bars, opts) {
     parts.macd = 0;
   }
 
-  // 强度：Squeeze 动量残差的符号 + 相对幅度（以近 100 根残差平均绝对值为 1）
+  // 强度：Squeeze 动量 val 的符号 + 相对幅度（以近 100 根 |val| 平均值为 1）
   let rv = sq.mom[i];
   if (Number.isFinite(rv)) {
     let acc = 0, cnt = 0;
