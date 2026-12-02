@@ -34,7 +34,9 @@
  * NW 包络(h,mult) Nadaraya-Watson 高斯核加权中心线 + MAE 带宽（替代原 BOLL）
  * BOLL(n=20,k=2)  mid=SMA(c,n), sd=总体标准差, up/low=mid±k*sd（保留导出，主图已不用）
  * MACD(12,26,9)   line=EMA12-EMA26, signal=EMA(line,9), hist=line-signal
- * RSI(14)         Wilder 平滑：avgGain/avgLoss，RSI=100-100/(1+RS)
+ * Squeeze Momentum(20,2 / 20,1.5 / linreg20)  LazyBear 版 TTM Squeeze：
+ *                 BB(20,2) 完全落入 KC(20,1.5,TR) 内 = 挤压，
+ *                 动量柱 = close - linreg(close,20) 残差
  * TD Setup 9      连续 9 根 close 高于/低于 close[4]（DeMark Magic 9）
  */
 
@@ -420,6 +422,97 @@ function rsiCalc(closes, n) {
 }
 
 /**
+ * Squeeze Momentum（LazyBear 版，TTM Squeeze 衍生）
+ * ------------------------------------------------
+ * 判定「挤压」：Bollinger(bbLen, bbMult) 上轨低于 Keltner(kcLen, kcMult) 上轨，
+ * 且 BB 下轨高于 KC 下轨 —— 即布林带完全被挤进通道内部，波动收敛。
+ *   squeezeOn = BB 完全落入 KC 内部（原脚本画黑色叉）
+ *   release   = 由挤压转为脱离的那一根（原脚本画灰色叉）
+ *
+ * 动量柱不是简单动量，而是收盘价相对「线性回归拟合值」的残差：
+ *   mom = close - linreg(close, linregLen)，最后一点取窗口末端，
+ *   柱>0 且递增=多头动能增强，柱<0 且递减=空头动能增强。
+ *
+ * 只依赖 OHLC，不做平滑，和原 Pine 脚本口径一致。
+ *
+ * @param {{h:ArrayLike<number>, l:ArrayLike<number>, c:ArrayLike<number>}} bars
+ */
+function squeezeMomentum(bars, opts) {
+  const o = opts || {};
+  const bbLen = Math.max(2, Math.floor(o.bbLen || 20));
+  const bbMult = o.bbMult == null ? 2.0 : o.bbMult;
+  const kcLen = Math.max(2, Math.floor(o.kcLen || 20));
+  const kcMult = o.kcMult == null ? 1.5 : o.kcMult;
+  const lrLen = Math.max(2, Math.floor(o.linregLen || 20));
+
+  const h = bars.h, l = bars.l, c = bars.c;
+  const len = c.length;
+  const mom = new Float64Array(len).fill(NaN);
+  const squeezeOn = new Uint8Array(len);
+  const release = new Uint8Array(len);
+  const bbUp = new Float64Array(len).fill(NaN);
+  const bbLo = new Float64Array(len).fill(NaN);
+  const kcUp = new Float64Array(len).fill(NaN);
+  const kcLo = new Float64Array(len).fill(NaN);
+
+  // 真实波幅，KC 用 SMA(TR)
+  const tr = new Float64Array(len);
+  for (let i = 0; i < len; i++) {
+    if (i === 0) { tr[i] = h[i] - l[i]; continue; }
+    tr[i] = Math.max(h[i] - l[i], Math.abs(h[i] - c[i - 1]), Math.abs(l[i] - c[i - 1]));
+  }
+
+  for (let i = bbLen - 1; i < len; i++) {
+    let s = 0;
+    for (let j = i - bbLen + 1; j <= i; j++) s += c[j];
+    const mean = s / bbLen;
+    let sq = 0;
+    for (let j = i - bbLen + 1; j <= i; j++) { const d = c[j] - mean; sq += d * d; }
+    const sd = Math.sqrt(sq / bbLen);
+    bbUp[i] = mean + bbMult * sd;
+    bbLo[i] = mean - bbMult * sd;
+  }
+
+  for (let i = kcLen - 1; i < len; i++) {
+    let s = 0;
+    for (let j = i - kcLen + 1; j <= i; j++) s += c[j];
+    const mid = s / kcLen;
+    let ts = 0;
+    for (let j = i - kcLen + 1; j <= i; j++) ts += tr[j];
+    const rng = (ts / kcLen) * kcMult;
+    kcUp[i] = mid + rng;
+    kcLo[i] = mid - rng;
+  }
+
+  let prevOn = false;
+  for (let i = 0; i < len; i++) {
+    if (Number.isNaN(bbUp[i]) || Number.isNaN(kcUp[i])) continue;
+    const on = bbUp[i] < kcUp[i] && bbLo[i] > kcLo[i];
+    squeezeOn[i] = on ? 1 : 0;
+    release[i] = !on && prevOn ? 1 : 0;
+    prevOn = on;
+  }
+
+  // 线性回归残差：y = a + b*x，x = 0..L-1，取末端拟合值
+  for (let i = lrLen - 1; i < len; i++) {
+    const L = lrLen;
+    let sx = 0, sy = 0, sxx = 0, sxy = 0;
+    for (let k = 0; k < L; k++) {
+      const xv = k;
+      const yv = c[i - L + 1 + k];
+      sx += xv; sy += yv; sxx += xv * xv; sxy += xv * yv;
+    }
+    const den = L * sxx - sx * sx;
+    const b = den === 0 ? 0 : (L * sxy - sx * sy) / den;
+    const a = (sy - b * sx) / L;
+    const fit = a + b * (L - 1);
+    mom[i] = c[i] - fit;
+  }
+
+  return { mom, squeezeOn, release, bbUp, bbLo, kcUp, kcLo };
+}
+
+/**
  * TD Setup 9（俗称 Magic 9）
  * -------------------------
  * DeMark Setup 的经典简化口径，只用收盘价：
@@ -493,12 +586,23 @@ function resample(raw, tf) {
   return out;
 }
 
-/** 按价格量级选小数位：>=10000 取整，>=1000 一位，其余两位。 */
+/**
+ * 按价格量级选小数位。
+ *
+ * >=10000 取整，>=1000 一位，>=0.1 两位（原有口径，保持不变）。
+ * 0.1 以下（日元期货 0.0068、部分汇率）固定两位会把整段价格压成同一个数，
+ * 因此按量级补足有效数字，保证至少 3 位有效数字：
+ *   0.006339 -> 6 位小数 "0.006339"
+ *   0.0062   -> 6 位小数 "0.006200"
+ */
 export function decimalsFor(price) {
   const p = Math.abs(price);
+  if (!Number.isFinite(p) || p === 0) return 2;
   if (p >= 10000) return 0;
   if (p >= 1000) return 1;
-  return 2;
+  if (p >= 0.1) return 2;
+  const d = 3 + Math.ceil(-Math.log10(p));
+  return Math.max(2, Math.min(8, d));
 }
 
 /* ============================ 整体技术评估 ============================ */
@@ -512,7 +616,7 @@ export function decimalsFor(price) {
  * 权重构成
  * · 价格 vs 均线   1.0   趋势方向
  * · MACD 柱        1.0   动量方向
- * · RSI 偏离 50    1.0   连续强度（-1..1）
+ * · Squeeze 动量  1.0   连续强度（-1..1，残差/近100根平均绝对值·2）
  * · TD9 完成       1.0   衰竭提示（买入9 +1 / 卖出9 -1）
  * · NW 带内位置    0.5   -1..1（原用 BOLL，主图换 NW 后同步）
  */
@@ -527,7 +631,7 @@ export function assess(bars, opts) {
   const ma = twoPoleMA(c, period, method);
   const nw = nwBand(c, NW_DEFAULTS);
   const mc = macdCalc(c, 12, 26, 9);
-  const rs = rsiCalc(c, 14);
+  const sq = squeezeMomentum({ h: bars.h, l: bars.l, c: c });
   const td = tdSetup(c);
 
   const parts = {};
@@ -552,13 +656,19 @@ export function assess(bars, opts) {
     parts.macd = 0;
   }
 
-  // 强度：RSI 相对 50，±30 记满
-  const rv = rs[i];
-  if (!Number.isNaN(rv)) {
-    parts.rsi = Math.max(-1, Math.min(1, (rv - 50) / 30));
-    sum += parts.rsi; wsum += 1;
+  // 强度：Squeeze 动量残差的符号 + 相对幅度（以近 100 根残差平均绝对值为 1）
+  let rv = sq.mom[i];
+  if (Number.isFinite(rv)) {
+    let acc = 0, cnt = 0;
+    for (let k = Math.max(0, i - 99); k <= i; k++) {
+      const m = sq.mom[k];
+      if (Number.isFinite(m)) { acc += Math.abs(m); cnt += 1; }
+    }
+    const scale = cnt ? acc / cnt : 0;
+    parts.squeeze = scale > 0 ? Math.max(-1, Math.min(1, rv / (2 * scale))) : 0;
+    sum += parts.squeeze; wsum += 1;
   } else {
-    parts.rsi = 0;
+    parts.squeeze = 0;
   }
 
   // 衰竭：完成的 TD9
@@ -595,7 +705,7 @@ export function assessLabel(score) {
 export {
   ema, sma, cascadeEMA, smaOfSma, twoPoleMA,
   wma, hma, dema, tema, zlema, kama, jma,
-  bollinger, macdCalc, rsiCalc, tdSetup,
+  bollinger, macdCalc, rsiCalc, squeezeMomentum, tdSetup,
   nwGauss, nwBand, nwSignals, NW_DEFAULTS,
   resample,
 };
