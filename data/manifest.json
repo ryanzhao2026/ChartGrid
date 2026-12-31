@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-30T02:39:56+0000",
+  "generated_at": "2026-12-31T02:33:57+0000",
   "source": "yfinance (continuous futures)",
   "requested_days": 500,
   "count": 46,
@@ -13,7 +13,7 @@
       "file": "ES.json",
       "status": "ok",
       "bars": 412,
-      "last": 7464.0,
+      "last": 7455.0,
       "lastDate": "2026-12-29"
     },
     {
@@ -23,7 +23,7 @@
       "file": "NQ.json",
       "status": "ok",
       "bars": 412,
-      "last": 28094.5,
+      "last": 28020.75,
       "lastDate": "2026-12-29"
     },
     {
@@ -33,7 +33,7 @@
       "file": "YM.json",
       "status": "ok",
       "bars": 412,
-      "last": 50860.0,
+      "last": 50812.0,
       "lastDate": "2026-12-29"
     },
     {
@@ -43,7 +43,7 @@
       "file": "RTY.json",
       "status": "ok",
       "bars": 412,
-      "last": 2707.600098,
+      "last": 2704.899902,
       "lastDate": "2026-12-29"
     },
     {
@@ -53,7 +53,7 @@
       "file": "NKD.json",
       "status": "ok",
       "bars": 412,
-      "last": 61165.0,
+      "last": 60785.0,
       "lastDate": "2026-12-29"
     },
     {
@@ -63,8 +63,8 @@
       "file": "VIX.json",
       "status": "ok",
       "bars": 485,
-      "last": 15.55000019,
-      "lastDate": "2026-12-29"
+      "last": 16.81999969,
+      "lastDate": "2026-12-30"
     },
     {
       "key": "ZQ=F",
@@ -73,7 +73,7 @@
       "file": "ZQ.json",
       "status": "ok",
       "bars": 412,
-      "last": 95.65000153,
+      "last": 95.93499756,
       "lastDate": "2026-12-29"
     },
     {
@@ -83,7 +83,7 @@
       "file": "ZT.json",
       "status": "ok",
       "bars": 412,
-      "last": 101.7421875,
+      "last": 101.8945312,
       "lastDate": "2026-12-29"
     },
     {
@@ -93,7 +93,7 @@
       "file": "ZF.json",
       "status": "ok",
       "bars": 412,
-      "last": 104.1640625,
+      "last": 104.453125,
       "lastDate": "2026-12-29"
     },
     {
@@ -103,7 +103,7 @@
       "file": "ZN.json",
       "status": "ok",
       "bars": 412,
-      "last": 105.71875,
+      "last": 105.703125,
       "lastDate": "2026-12-29"
     },
     {
@@ -123,7 +123,7 @@
       "file": "ZB.json",
       "status": "ok",
       "bars": 412,
-      "last": 105.375,
+      "last": 105.34375,
       "lastDate": "2026-12-29"
     },
     {
@@ -133,7 +133,7 @@
       "file": "UB.json",
       "status": "ok",
       "bars": 412,
-      "last": 106.625,
+      "last": 106.59375,
       "lastDate": "2026-12-29"
     },
     {
@@ -143,8 +143,8 @@
       "file": "TNX.json",
       "status": "ok",
       "bars": 500,
-      "last": 5.06400013,
-      "lastDate": "2026-12-29"
+      "last": 5.056000233,
+      "lastDate": "2026-12-30"
     },
     {
       "key": "CL=F",
@@ -153,7 +153,7 @@
       "file": "CL.json",
       "status": "ok",
       "bars": 412,
-      "last": 78.30000305,
+      "last": 78.93000031,
       "lastDate": "2026-12-29"
     },
     {
@@ -163,7 +163,7 @@
       "file": "BZ.json",
       "status": "ok",
       "bars": 412,
-      "last": 86.37999725,
+      "last": 89.37000275,
       "lastDate": "2026-12-29"
     },
     {
@@ -173,7 +173,7 @@
       "file": "NG.json",
       "status": "ok",
       "bars": 412,
-      "last": 2.796999931,
+      "last": 3.079999924,
       "lastDate": "2026-12-29"
     },
     {
@@ -183,7 +183,7 @@
       "file": "RB.json",
       "status": "ok",
       "bars": 412,
-      "last": 2.418800116,
+      "last": 2.419399977,
       "lastDate": "2026-12-29"
     },
     {
@@ -193,7 +193,7 @@
       "file": "HO.json",
       "status": "ok",
       "bars": 412,
-      "last": 3.075999975,
+      "last": 3.078799963,
       "lastDate": "2026-12-29"
     },
     {
@@ -203,7 +203,7 @@
       "file": "GC.json",
       "status": "ok",
       "bars": 412,
-      "last": 3563.100098,
+      "last": 3564.199951,
       "lastDate": "2026-12-29"
     },
     {
@@ -213,7 +213,7 @@
       "file": "SI.json",
       "status": "ok",
       "bars": 412,
-      "last": 41.40999985,
+      "last": 41.13299942,
       "lastDate": "2026-12-29"
     },
     {
@@ -223,7 +223,7 @@
       "file": "PL.json",
       "status": "ok",
       "bars": 412,
-      "last": 1387.099976,
+      "last": 1391.900024,
       "lastDate": "2026-12-29"
     },
     {
@@ -233,7 +233,7 @@
       "file": "PA.json",
       "status": "ok",
       "bars": 411,
-      "last": 914.5,
+      "last": 913.0,
       "lastDate": "2026-12-29"
     },
     {
@@ -243,7 +243,7 @@
       "file": "HG.json",
       "status": "ok",
       "bars": 412,
-      "last": 5.46449995,
+      "last": 5.377999783,
       "lastDate": "2026-12-29"
     },
     {
@@ -253,7 +253,7 @@
       "file": "ZS.json",
       "status": "ok",
       "bars": 411,
-      "last": 1261.25,
+      "last": 1265.75,
       "lastDate": "2026-12-29"
     },
     {
@@ -263,7 +263,7 @@
       "file": "ZM.json",
       "status": "ok",
       "bars": 411,
-      "last": 341.3999939,
+      "last": 337.1000061,
       "lastDate": "2026-12-29"
     },
     {
@@ -273,7 +273,7 @@
       "file": "ZL.json",
       "status": "ok",
       "bars": 411,
-      "last": 59.06999969,
+      "last": 58.43000031,
       "lastDate": "2026-12-29"
     },
     {
@@ -283,7 +283,7 @@
       "file": "ZC.json",
       "status": "ok",
       "bars": 411,
-      "last": 444.75,
+      "last": 445.75,
       "lastDate": "2026-12-29"
     },
     {
@@ -293,7 +293,7 @@
       "file": "ZW.json",
       "status": "ok",
       "bars": 411,
-      "last": 548.5,
+      "last": 548.25,
       "lastDate": "2026-12-29"
     },
     {
@@ -303,7 +303,7 @@
       "file": "ZR.json",
       "status": "ok",
       "bars": 411,
-      "last": 20.10000038,
+      "last": 19.61499977,
       "lastDate": "2026-12-29"
     },
     {
@@ -312,9 +312,9 @@
       "group": "Softs & Meats",
       "file": "KC.json",
       "status": "ok",
-      "bars": 412,
-      "last": 282.0499878,
-      "lastDate": "2026-12-29"
+      "bars": 413,
+      "last": 283.6000061,
+      "lastDate": "2026-12-30"
     },
     {
       "key": "CC=F",
@@ -323,8 +323,8 @@
       "file": "CC.json",
       "status": "ok",
       "bars": 1,
-      "last": 5488.0,
-      "lastDate": "2026-12-29"
+      "last": 5251.0,
+      "lastDate": "2026-12-30"
     },
     {
       "key": "SB=F",
@@ -332,9 +332,9 @@
       "group": "Softs & Meats",
       "file": "SB.json",
       "status": "ok",
-      "bars": 412,
-      "last": 17.17000008,
-      "lastDate": "2026-12-29"
+      "bars": 413,
+      "last": 16.95000076,
+      "lastDate": "2026-12-30"
     },
     {
       "key": "CT=F",
@@ -342,9 +342,9 @@
       "group": "Softs & Meats",
       "file": "CT.json",
       "status": "ok",
-      "bars": 412,
-      "last": 83.55000305,
-      "lastDate": "2026-12-29"
+      "bars": 413,
+      "last": 84.51000214,
+      "lastDate": "2026-12-30"
     },
     {
       "key": "LB=F",
@@ -393,7 +393,7 @@
       "file": "6E.json",
       "status": "ok",
       "bars": 412,
-      "last": 1.066050053,
+      "last": 1.063249946,
       "lastDate": "2026-12-29"
     },
     {
@@ -403,7 +403,7 @@
       "file": "6J.json",
       "status": "ok",
       "bars": 412,
-      "last": 0.0061805001,
+      "last": 0.0061519998,
       "lastDate": "2026-12-29"
     },
     {
@@ -413,7 +413,7 @@
       "file": "6B.json",
       "status": "ok",
       "bars": 412,
-      "last": 1.273800015,
+      "last": 1.273100019,
       "lastDate": "2026-12-29"
     },
     {
@@ -423,7 +423,7 @@
       "file": "6C.json",
       "status": "ok",
       "bars": 412,
-      "last": 0.6963000298,
+      "last": 0.6945999861,
       "lastDate": "2026-12-29"
     },
     {
@@ -433,7 +433,7 @@
       "file": "6S.json",
       "status": "ok",
       "bars": 412,
-      "last": 1.164100051,
+      "last": 1.162350059,
       "lastDate": "2026-12-29"
     },
     {
@@ -443,7 +443,7 @@
       "file": "6A.json",
       "status": "ok",
       "bars": 412,
-      "last": 0.649699986,
+      "last": 0.6492999792,
       "lastDate": "2026-12-29"
     },
     {
@@ -453,7 +453,7 @@
       "file": "BTC.json",
       "status": "ok",
       "bars": 412,
-      "last": 48580.0,
+      "last": 48105.0,
       "lastDate": "2026-12-29"
     }
   ]
