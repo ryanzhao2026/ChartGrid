@@ -1,5 +1,5 @@
 {
-  "generated_at": "2027-01-01T02:42:10+0000",
+  "generated_at": "2027-01-02T02:40:32+0000",
   "source": "yfinance (continuous futures)",
   "requested_days": 500,
   "count": 46,
@@ -12,9 +12,9 @@
       "group": "Indices",
       "file": "ES.json",
       "status": "ok",
-      "bars": 412,
-      "last": 7391.5,
-      "lastDate": "2026-12-30"
+      "bars": 413,
+      "last": 7315.5,
+      "lastDate": "2026-12-31"
     },
     {
       "key": "NQ=F",
@@ -22,9 +22,9 @@
       "group": "Indices",
       "file": "NQ.json",
       "status": "ok",
-      "bars": 412,
-      "last": 27819.25,
-      "lastDate": "2026-12-30"
+      "bars": 413,
+      "last": 27493.25,
+      "lastDate": "2026-12-31"
     },
     {
       "key": "YM=F",
@@ -32,9 +32,9 @@
       "group": "Indices",
       "file": "YM.json",
       "status": "ok",
-      "bars": 412,
-      "last": 50315.0,
-      "lastDate": "2026-12-30"
+      "bars": 413,
+      "last": 49806.0,
+      "lastDate": "2026-12-31"
     },
     {
       "key": "RTY=F",
@@ -42,9 +42,9 @@
       "group": "Indices",
       "file": "RTY.json",
       "status": "ok",
-      "bars": 412,
-      "last": 2663.5,
-      "lastDate": "2026-12-30"
+      "bars": 413,
+      "last": 2636.0,
+      "lastDate": "2026-12-31"
     },
     {
       "key": "NKD=F",
@@ -52,9 +52,9 @@
       "group": "Indices",
       "file": "NKD.json",
       "status": "ok",
-      "bars": 412,
-      "last": 60750.0,
-      "lastDate": "2026-12-30"
+      "bars": 413,
+      "last": 60230.0,
+      "lastDate": "2026-12-31"
     },
     {
       "key": "^VIX",
@@ -62,7 +62,7 @@
       "group": "Indices",
       "file": "VIX.json",
       "status": "ok",
-      "bars": 485,
+      "bars": 484,
       "last": 17.69000053,
       "lastDate": "2026-12-31"
     },
@@ -72,9 +72,9 @@
       "group": "Rates",
       "file": "ZQ.json",
       "status": "ok",
-      "bars": 412,
-      "last": 95.93250275,
-      "lastDate": "2026-12-30"
+      "bars": 413,
+      "last": 95.93499756,
+      "lastDate": "2026-12-31"
     },
     {
       "key": "ZT=F",
@@ -82,9 +82,9 @@
       "group": "Rates",
       "file": "ZT.json",
       "status": "ok",
-      "bars": 412,
-      "last": 101.9257812,
-      "lastDate": "2026-12-30"
+      "bars": 413,
+      "last": 101.6640625,
+      "lastDate": "2026-12-31"
     },
     {
       "key": "ZF=F",
@@ -92,9 +92,9 @@
       "group": "Rates",
       "file": "ZF.json",
       "status": "ok",
-      "bars": 412,
-      "last": 104.5546875,
-      "lastDate": "2026-12-30"
+      "bars": 413,
+      "last": 104.0625,
+      "lastDate": "2026-12-31"
     },
     {
       "key": "ZN=F",
@@ -102,9 +102,9 @@
       "group": "Rates",
       "file": "ZN.json",
       "status": "ok",
-      "bars": 412,
-      "last": 105.8125,
-      "lastDate": "2026-12-30"
+      "bars": 413,
+      "last": 104.859375,
+      "lastDate": "2026-12-31"
     },
     {
       "key": "TN=F",
@@ -112,9 +112,9 @@
       "group": "Rates",
       "file": "TN.json",
       "status": "ok",
-      "bars": 412,
-      "last": 107.078125,
-      "lastDate": "2026-12-30"
+      "bars": 413,
+      "last": 105.90625,
+      "lastDate": "2026-12-31"
     },
     {
       "key": "ZB=F",
@@ -122,9 +122,9 @@
       "group": "Rates",
       "file": "ZB.json",
       "status": "ok",
-      "bars": 412,
-      "last": 105.28125,
-      "lastDate": "2026-12-30"
+      "bars": 413,
+      "last": 103.59375,
+      "lastDate": "2026-12-31"
     },
     {
       "key": "UB=F",
@@ -132,9 +132,9 @@
       "group": "Rates",
       "file": "UB.json",
       "status": "ok",
-      "bars": 412,
-      "last": 106.375,
-      "lastDate": "2026-12-30"
+      "bars": 413,
+      "last": 104.5625,
+      "lastDate": "2026-12-31"
     },
     {
       "key": "^TNX",
@@ -152,9 +152,9 @@
       "group": "Energy",
       "file": "CL.json",
       "status": "ok",
-      "bars": 412,
-      "last": 76.36000061,
-      "lastDate": "2026-12-30"
+      "bars": 413,
+      "last": 80.87000275,
+      "lastDate": "2026-12-31"
     },
     {
       "key": "BZ=F",
@@ -162,9 +162,9 @@
       "group": "Energy",
       "file": "BZ.json",
       "status": "ok",
-      "bars": 412,
-      "last": 87.02999878,
-      "lastDate": "2026-12-30"
+      "bars": 413,
+      "last": 90.33000183,
+      "lastDate": "2026-12-31"
     },
     {
       "key": "NG=F",
@@ -172,9 +172,9 @@
       "group": "Energy",
       "file": "NG.json",
       "status": "ok",
-      "bars": 412,
-      "last": 2.747999907,
-      "lastDate": "2026-12-30"
+      "bars": 413,
+      "last": 2.688999891,
+      "lastDate": "2026-12-31"
     },
     {
       "key": "RB=F",
@@ -182,9 +182,9 @@
       "group": "Energy",
       "file": "RB.json",
       "status": "ok",
-      "bars": 412,
-      "last": 2.398499966,
-      "lastDate": "2026-12-30"
+      "bars": 413,
+      "last": 2.499599934,
+      "lastDate": "2026-12-31"
     },
     {
       "key": "HO=F",
@@ -192,9 +192,9 @@
       "group": "Energy",
       "file": "HO.json",
       "status": "ok",
-      "bars": 412,
-      "last": 2.987600088,
-      "lastDate": "2026-12-30"
+      "bars": 413,
+      "last": 3.128599882,
+      "lastDate": "2026-12-31"
     },
     {
       "key": "GC=F",
@@ -202,9 +202,9 @@
       "group": "Metals",
       "file": "GC.json",
       "status": "ok",
-      "bars": 412,
-      "last": 3533.600098,
-      "lastDate": "2026-12-30"
+      "bars": 413,
+      "last": 3596.699951,
+      "lastDate": "2026-12-31"
     },
     {
       "key": "SI=F",
@@ -212,9 +212,9 @@
       "group": "Metals",
       "file": "SI.json",
       "status": "ok",
-      "bars": 412,
-      "last": 40.27399826,
-      "lastDate": "2026-12-30"
+      "bars": 413,
+      "last": 42.44200134,
+      "lastDate": "2026-12-31"
     },
     {
       "key": "PL=F",
@@ -222,9 +222,9 @@
       "group": "Metals",
       "file": "PL.json",
       "status": "ok",
-      "bars": 412,
-      "last": 1379.199951,
-      "lastDate": "2026-12-30"
+      "bars": 413,
+      "last": 1465.400024,
+      "lastDate": "2026-12-31"
     },
     {
       "key": "PA=F",
@@ -232,9 +232,9 @@
       "group": "Metals",
       "file": "PA.json",
       "status": "ok",
-      "bars": 411,
-      "last": 885.2999878,
-      "lastDate": "2026-12-30"
+      "bars": 412,
+      "last": 945.4000244,
+      "lastDate": "2026-12-31"
     },
     {
       "key": "HG=F",
@@ -242,9 +242,9 @@
       "group": "Metals",
       "file": "HG.json",
       "status": "ok",
-      "bars": 412,
-      "last": 5.432499886,
-      "lastDate": "2026-12-30"
+      "bars": 413,
+      "last": 5.981500149,
+      "lastDate": "2026-12-31"
     },
     {
       "key": "ZS=F",
@@ -252,9 +252,9 @@
       "group": "Grains",
       "file": "ZS.json",
       "status": "ok",
-      "bars": 411,
-      "last": 1266.25,
-      "lastDate": "2026-12-30"
+      "bars": 412,
+      "last": 1278.5,
+      "lastDate": "2026-12-31"
     },
     {
       "key": "ZM=F",
@@ -262,9 +262,9 @@
       "group": "Grains",
       "file": "ZM.json",
       "status": "ok",
-      "bars": 411,
-      "last": 341.7000122,
-      "lastDate": "2026-12-30"
+      "bars": 412,
+      "last": 341.0,
+      "lastDate": "2026-12-31"
     },
     {
       "key": "ZL=F",
@@ -272,9 +272,9 @@
       "group": "Grains",
       "file": "ZL.json",
       "status": "ok",
-      "bars": 411,
-      "last": 57.58000183,
-      "lastDate": "2026-12-30"
+      "bars": 412,
+      "last": 59.11000061,
+      "lastDate": "2026-12-31"
     },
     {
       "key": "ZC=F",
@@ -282,9 +282,9 @@
       "group": "Grains",
       "file": "ZC.json",
       "status": "ok",
-      "bars": 411,
-      "last": 444.0,
-      "lastDate": "2026-12-30"
+      "bars": 412,
+      "last": 442.0,
+      "lastDate": "2026-12-31"
     },
     {
       "key": "ZW=F",
@@ -292,9 +292,9 @@
       "group": "Grains",
       "file": "ZW.json",
       "status": "ok",
-      "bars": 411,
-      "last": 551.0,
-      "lastDate": "2026-12-30"
+      "bars": 412,
+      "last": 547.75,
+      "lastDate": "2026-12-31"
     },
     {
       "key": "ZR=F",
@@ -302,9 +302,9 @@
       "group": "Grains",
       "file": "ZR.json",
       "status": "ok",
-      "bars": 411,
-      "last": 19.44000053,
-      "lastDate": "2026-12-30"
+      "bars": 412,
+      "last": 19.53000069,
+      "lastDate": "2026-12-31"
     },
     {
       "key": "KC=F",
@@ -313,7 +313,7 @@
       "file": "KC.json",
       "status": "ok",
       "bars": 413,
-      "last": 281.4500122,
+      "last": 282.0,
       "lastDate": "2026-12-31"
     },
     {
@@ -323,7 +323,7 @@
       "file": "CC.json",
       "status": "ok",
       "bars": 1,
-      "last": 5167.0,
+      "last": 5222.0,
       "lastDate": "2026-12-31"
     },
     {
@@ -392,9 +392,9 @@
       "group": "Currencies",
       "file": "6E.json",
       "status": "ok",
-      "bars": 412,
-      "last": 1.060299993,
-      "lastDate": "2026-12-30"
+      "bars": 413,
+      "last": 1.055050015,
+      "lastDate": "2026-12-31"
     },
     {
       "key": "6J=F",
@@ -402,9 +402,9 @@
       "group": "Currencies",
       "file": "6J.json",
       "status": "ok",
-      "bars": 412,
-      "last": 0.0061650001,
-      "lastDate": "2026-12-30"
+      "bars": 413,
+      "last": 0.006145,
+      "lastDate": "2026-12-31"
     },
     {
       "key": "6B=F",
@@ -412,9 +412,9 @@
       "group": "Currencies",
       "file": "6B.json",
       "status": "ok",
-      "bars": 412,
-      "last": 1.269999981,
-      "lastDate": "2026-12-30"
+      "bars": 413,
+      "last": 1.267500043,
+      "lastDate": "2026-12-31"
     },
     {
       "key": "6C=F",
@@ -422,9 +422,9 @@
       "group": "Currencies",
       "file": "6C.json",
       "status": "ok",
-      "bars": 412,
-      "last": 0.6935499907,
-      "lastDate": "2026-12-30"
+      "bars": 413,
+      "last": 0.6919500232,
+      "lastDate": "2026-12-31"
     },
     {
       "key": "6S=F",
@@ -432,9 +432,9 @@
       "group": "Currencies",
       "file": "6S.json",
       "status": "ok",
-      "bars": 412,
-      "last": 1.161249995,
-      "lastDate": "2026-12-30"
+      "bars": 413,
+      "last": 1.154049993,
+      "lastDate": "2026-12-31"
     },
     {
       "key": "6A=F",
@@ -442,9 +442,9 @@
       "group": "Currencies",
       "file": "6A.json",
       "status": "ok",
-      "bars": 412,
-      "last": 0.6467499733,
-      "lastDate": "2026-12-30"
+      "bars": 413,
+      "last": 0.6474499702,
+      "lastDate": "2026-12-31"
     },
     {
       "key": "BTC=F",
@@ -452,9 +452,9 @@
       "group": "Crypto",
       "file": "BTC.json",
       "status": "ok",
-      "bars": 412,
-      "last": 48460.0,
-      "lastDate": "2026-12-30"
+      "bars": 413,
+      "last": 49400.0,
+      "lastDate": "2026-12-31"
     }
   ]
 }
